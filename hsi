@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Code Converter</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #00ff9d;
+            --text-color: #e0e0e0;
+            --secondary-text: #a0a0a0;
+            --input-bg: #2c2c2c;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid #333;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--accent);
+        }
+
+        .mode-indicator {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            border: 1px solid var(--secondary-text);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .io-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            color: var(--secondary-text);
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            background-color: var(--input-bg);
+            border: 1px solid #444;
+            color: var(--accent);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 120px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-swap {
+            background-color: #444;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-convert {
+            background-color: var(--accent);
+            color: #000;
+            flex-grow: 1;
+        }
+
+        .btn-copy {
+            background-color: transparent;
+            color: var(--secondary-text);
+            border: 1px solid #444;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            align-self: flex-end;
+            margin-top: -10px;
+        }
+        
+        /* Utility to rotate the swap icon */
+        .rotate {
+            transform: rotate(180deg);
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Binary Translator</h1>
+        <span class="mode-indicator" id="modeLabel">Text ➔ Binary</span>
+    </header>
+
+    <div class="io-group">
+        <label id="inputLabel" for="inputText">Input Text</label>
+        <textarea id="inputText" placeholder="Type here..."></textarea>
+    </div>
+
+    <div class="controls">
+        <button class="btn-swap" onclick="toggleMode()" title="Swap Input/Output">
+            ⇅ Flip
+        </button>
+        <button class="btn-convert" onclick="convert()">Convert</button>
+    </div>
+
+    <div class="io-group">
+        <div style="display:flex; justify-content:space-between;">
+            <label id="outputLabel" for="outputText">Binary Output</label>
+            <button class="btn-copy" onclick="copyOutput()">Copy</button>
+        </div>
+        <textarea id="outputText" readonly placeholder="Result will appear here..."></textarea>
+    </div>
+</div>
+
+<script>
+    // State to track current mode. true = Text to Binary, false = Binary to Text
+    let isTextToBinary = true;
+
+    const inputLabel = document.getElementById('inputLabel');
+    const outputLabel = document.getElementById('outputLabel');
+    const modeLabel = document.getElementById('modeLabel');
+    const inputField = document.getElementById('inputText');
+    const outputField = document.getElementById('outputText');
+
+    // 1. Function to handle the conversion logic
+    function convert() {
+        const input = inputField.value;
+
+        if (input.trim() === "") {
+            outputField.value = "";
+            return;
+        }
+
+        if (isTextToBinary) {
+            // Convert Text -> Binary
+            outputField.value = textToBinary(input);
+        } else {
+            // Convert Binary -> Text
+            outputField.value = binaryToText(input);
+        }
+    }
+
+    // 2. Text to Binary Logic
+    function textToBinary(str) {
+        return str.split('').map(char => {
+            // Get ASCII code, convert to base 2, pad with leading zeros to make it 8 bits
+            return char.charCodeAt(0).toString(2).padStart(8, '0');
+        }).join(' ');
+    }
+
+    // 3. Binary to Text Logic
+    function binaryToText(bin) {
+        // Remove any characters that aren't 0, 1, or space
+        const cleanBin = bin.replace(/[^01\s]/g, '');
+        
+        return cleanBin.split(/\s+/).map(elem => {
+            // Parse binary to integer, then integer to character
+            if(elem === "") return "";
+            return String.fromCharCode(parseInt(elem, 2));
+        }).join('');
+    }
+
+    // 4. Swap Logic
+    function toggleMode() {
+        isTextToBinary = !isTextToBinary;
+
+        // Clear fields for a fresh start
+        const previousInput = inputField.value;
+        const previousOutput = outputField.value;
+        
+        // Swap values if there is data, so the user can keep working
+        if(previousOutput.trim() !== "") {
+             inputField.value = previousOutput;
+             outputField.value = ""; // Clear output to force them to hit convert, or you could auto-convert
+        } else {
+             inputField.value = "";
+             outputField.value = "";
+        }
+
+        // Update UI Labels
+        if (isTextToBinary) {
+            inputLabel.innerText = "Input Text";
+            outputLabel.innerText = "Binary Output";
+            modeLabel.innerText = "Text ➔ Binary";
+            inputField.placeholder = "Type text here...";
+        } else {
+            inputLabel.innerText = "Input Binary (0s and 1s)";
+            outputLabel.innerText = "Text Output";
+            modeLabel.innerText = "Binary ➔ Text";
+            inputField.placeholder = "Type 01001000 01101001...";
+        }
+    }
+
+    // 5. Copy to Clipboard
+    function copyOutput() {
+        outputField.select();
+        document.execCommand('copy');
+        alert("Copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
